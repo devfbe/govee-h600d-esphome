@@ -113,14 +113,15 @@ Only motion detection has been tried on real bulbs so far.
 | Motion detection from changes in the Wi-Fi signal, no extra sensor | `espectre` | 1,021,536 | 54 % |
 | Web page on the bulb plus MQTT | `web_server`, `mqtt` | 1,106,416 | 58 % |
 
-Motion detection runs on six of our bulbs since 2026-12-24. What we saw on the first evening:
+We ran motion detection on six bulbs for one evening (2026-12-24) and removed it again: we do not need
+it, and it keeps the Wi-Fi radio awake. What we saw:
 
 - `detection_algorithm: high_accuracy` with `traffic_generator_mode: wifi_raw` was quiet in an empty
   room and went to 1.00 within seconds when somebody walked in.
 - It sees movement, not presence: somebody who sits still is invisible. The state toggles every few
   seconds, so give it a hold time in Home Assistant before you use it.
 - About 190 KB of heap stay free. The chip runs 5 to 9 °C warmer at 10 % brightness, because the
-  radio no longer sleeps.
+  radio no longer sleeps. The `sensing` switch does not change that, only an image without `espectre` does.
 - `movement` changes several times a second. Publish a peak instead, or it floods the recorder:
   `filters: [ { max: { window_size: 60, send_every: 60, send_first_at: 60 } } ]` (one value per 15 s).
 

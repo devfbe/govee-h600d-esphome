@@ -31,6 +31,7 @@ jobs:
         run: |
           b=.esphome/build/h600d/build
           sudo first-install/prepare.sh $b/firmware.ota.bin 192.0.2.1 /tmp/www
-          grep -q '"needUpdate":false' /tmp/www/wifiCheckVersion.json
-          python3 -m json.tool /tmp/www/update.json
+          sudo grep -q '"needUpdate":false' /tmp/www/wifiCheckVersion.json
+          sudo python3 -m json.tool /tmp/www/update.json
+          [ -z "$(sudo find /tmp/www -type f -perm /o+r)" ]   # nothing world-readable
           ! sudo first-install/prepare.sh $b/firmware.factory.bin 192.0.2.1 /tmp/www2

@@ -40,7 +40,7 @@ the bulb would restart forever.
 
 ```bash
 sudo cp first-install/nginx-govee.conf /etc/nginx/conf.d/govee.conf
-sudo nano /etc/nginx/conf.d/govee.conf        # "allow" = the network of your bulbs
+sudo nano /etc/nginx/conf.d/govee.conf        # "allow" = the address of your bulb
 sudo first-install/prepare.sh .esphome/build/h600d/build/firmware.ota.bin 192.168.1.10 /srv/govee
 sudo nginx -t && sudo systemctl reload nginx
 ```
@@ -48,6 +48,10 @@ sudo nginx -t && sudo systemctl reload nginx
 `prepare.sh` checks the image and writes both answers, "no update" and "update". The server keeps
 saying "no update" for now. The bulb downloads the image by IP address, so this site has to be the
 default on port 80.
+
+The image contains your Wi-Fi password and all keys, and it crosses your network once without encryption.
+That is why the web server hands it to the one bulb only. Convert several bulbs at once by adding one
+`allow` line for each.
 
 ## 3. DNS
 
@@ -75,8 +79,10 @@ ip saddr 192.168.1.50 ip daddr 192.168.1.10 tcp dport 80 accept
 
 ## 4. Dry run
 
+On the web server itself:
+
 ```bash
-curl -s -X POST -d '{}' http://192.168.1.10/device/rest/devices/v1/wifiCheckVersion
+curl -s -X POST -d '{}' http://127.0.0.1/device/rest/devices/v1/wifiCheckVersion
 # expected: ... "needUpdate":false ...
 ```
 

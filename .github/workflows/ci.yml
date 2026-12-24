@@ -1,0 +1,36 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Channel maths against the original firmware
+        run: tests/run.sh
+      - name: Shell scripts
+        run: shellcheck -x -P scripts scripts/*.sh first-install/*.sh tests/*.sh
+
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dummy credentials
+        run: printf 'ci-network\nci-password\n' | scripts/make-secrets.sh
+      # The image is not uploaded on purpose: it only fits the dummy network.
+      - name: Build and check the image
+        run: RUNTIME=docker scripts/build.sh
+      - name: Installer accepts the image and rejects a wrong one
+        run: |
+          b=.esphome/build/h600d/build
+          sudo first-install/prepare.sh $b/firmware.ota.bin 192.0.2.1 /tmp/www
+          grep -q '"needUpdate":false' /tmp/www/wifiCheckVersion.json
+          python3 -m json.tool /tmp/www/update.json
+          ! sudo first-install/prepare.sh $b/firmware.factory.bin 192.0.2.1 /tmp/www2

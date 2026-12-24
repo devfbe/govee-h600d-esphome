@@ -1,0 +1,7 @@
+# contains your Wi-Fi password
+secrets.yaml
+*.bin
+# ESPHome build directory
+.esphome/
+__pycache__/
+tests/levels

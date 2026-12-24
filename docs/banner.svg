@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="govee-h600d-esphome: ESPHome firmware for the Govee H600D bulb">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070b14"/><stop offset="1" stop-color="#121a2e"/></linearGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="#ffc478" stop-opacity=".75"/><stop offset=".45" stop-color="#ff3da5" stop-opacity=".22"/><stop offset="1" stop-color="#ff3da5" stop-opacity="0"/></radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3dc"/><stop offset="1" stop-color="#ffb45a"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#2fe6ff" stroke-opacity=".07"/></pattern>
+  </defs>
+  <rect width="1200" height="360" rx="18" fill="url(#bg)"/><rect width="1200" height="360" rx="18" fill="url(#grid)"/>
+  <circle cx="985" cy="150" r="190" fill="url(#halo)"/>
+  <g>
+    <path d="M925 96h120l-22 92h-76z" fill="url(#glass)"/><rect x="917" y="84" width="136" height="16" rx="8" fill="#fff7e8"/>
+    <path d="M947 188h76l-8 56h-60z" fill="#c9d3e6"/><path d="M950 206h70M953 224h64" stroke="#7f8ba6" stroke-width="3"/>
+    <rect x="963" y="244" width="10" height="30" rx="4" fill="#8f9bb5"/><rect x="997" y="244" width="10" height="30" rx="4" fill="#8f9bb5"/>
+    <g fill="none" stroke="#2fe6ff" stroke-width="5" stroke-linecap="round"><path d="M1084 118q22 32 0 64"/><path d="M1108 100q36 50 0 100"/><path d="M886 118q-22 32 0 64"/><path d="M862 100q-36 50 0 100"/></g>
+  </g>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+    <text x="60" y="82" font-size="20" fill="#2fe6ff">// no soldering, no opening</text>
+    <text x="60" y="150" font-size="60" font-weight="700" fill="#f4f7ff">H600D <tspan fill="#ff3da5">//</tspan> ESPHome</text>
+    <text x="60" y="198" font-size="23" fill="#b9c4dc">Your own firmware for the Govee GU10 bulb</text>
+    <text x="60" y="292" font-size="17" fill="#8794b3">17 bytes that make light</text>
+    <text x="60" y="320" font-size="19" fill="#b9c4dc">B0 1F <tspan fill="#ffb45a">08 08 08 0D 0D</tspan> <tspan fill="#2fe6ff">00 00 00 00 00 00 06 03 00 00</tspan></text>
+  </g>
+</svg>

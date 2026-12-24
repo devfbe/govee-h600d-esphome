@@ -1,0 +1,66 @@
+# Govee H600D (ESP32-C3, LED driver on GPIO 4/5) - one image for all bulbs
+esphome:
+  name: h600d
+  friendly_name: H600D
+  name_add_mac_suffix: true     # every bulb becomes h600d-xxxxxx
+
+esp32:
+  variant: esp32c3
+  flash_size: 4MB
+  partitions: partitions.csv
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      # REQUIRED. Govee's partition table is at 0xC000, ESPHome's default is
+      # 0x8000. With the wrong value the bulb boot-loops until you use a cable.
+      CONFIG_PARTITION_TABLE_OFFSET: "0xC000"
+      # Do not trust the flash size in Govee's bootloader header.
+      CONFIG_SPI_FLASH_SIZE_OVERRIDE: y
+
+external_components:
+  - source: { type: local, path: components }
+    components: [govee_h600d, slot_fallback]
+
+logger:
+  level: INFO
+  hardware_uart: UART0
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 15min         # Wi-Fi watchdog, Govee has none
+  ap: { password: !secret ap_password }   # rescue network after 90 s without Wi-Fi
+
+captive_portal:
+
+api:
+  reboot_timeout: 0s            # do not restart when Home Assistant is away
+  encryption: { key: !secret api_key }
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+safe_mode:
+
+slot_fallback:                  # 5 crashes: back to the firmware in the other slot
+
+sensor:                         # temperature inside the ESP32-C3, not at the LEDs
+  - platform: internal_temperature
+    name: Chip Temperature
+    update_interval: 30s
+
+light:
+  - platform: govee_h600d
+    id: bulb
+    name: None
+    data_pin: GPIO5
+    clock_pin: GPIO4
+    gamma_correct: 1.0          # Govee uses no gamma
+    default_transition_length: 0.4s
+    restore_mode: RESTORE_DEFAULT_ON
+    initial_state:              # very first boot only: do not dazzle anyone
+      state: true
+      color_mode: color_temperature
+      brightness: 10%
+      color_temperature: 2700 K

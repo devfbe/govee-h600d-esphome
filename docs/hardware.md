@@ -45,15 +45,30 @@ always sends one, and so does the component in this repository.
 
 ## From colour to current
 
-The maths is a copy of the original, including its rounding (`components/govee_h600d/levels.h`):
+The maths follows the original, without its rounding to whole percent (`components/govee_h600d/levels.h`):
 
 - Colour: each channel is scaled to 0–1023 and trimmed (red 99 %, green 75 %, blue 88 %). If
   red + green + blue exceed 1023, all three are scaled down together.
 - White: 2700–6500 K is split linearly between warm and cold. Their sum never exceeds 1023.
 - Colour and white LEDs are never on at the same time.
+- Dimming is linear, down to 1 % for whites and 5 % for colours.
 
-`tests/levels.csv` holds 599 settings recorded from Govee's original code. `tests/run.sh` checks that
-the new code returns the same numbers.
+`tests/levels.csv` holds 599 settings recorded from Govee's original code. `tests/run.sh` checks that the
+new code stays within 6 of 1023 steps of them, and checks the limits for all the options below.
+
+### Dimming options
+
+The defaults dim like Govee. `h600d.yaml` offers the options as entities in Home Assistant. Without those
+entities, set them on the light itself.
+
+| Option | Default | |
+|---|---|---|
+| `cie_curve` | `false` | brightness follows CIE 1931 lightness, which looks even to the eye |
+| `gamma_correct` | `1.0` | the curve while `cie_curve` is off, 1.0 is linear |
+| `extend_low_range` | `false` | 1 % is the lowest step of the LED driver, 1/1023. Mixed colours and whites shift hue in the last few steps, because the driver has no finer resolution |
+
+Mixed colours that reach the R+G+B limit stay at full brightness over the top of the range with linear
+dimming, like Govee. With CIE or a gamma other than 1.0 they dim over the whole range.
 
 ## What protects the bulb
 

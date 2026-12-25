@@ -24,6 +24,8 @@ void GoveeH600D::dump_config() {
   ESP_LOGCONFIG(TAG, "Govee H600D light");
   LOG_PIN("  Data Pin: ", this->data_);
   LOG_PIN("  Clock Pin: ", this->clock_);
+  ESP_LOGCONFIG(TAG, "  Dimming: %s, %s minimum", this->cie_curve_ ? "CIE 1931" : "gamma_correct",
+                this->extend_low_range_ ? "extended" : "original");
 }
 
 light::LightTraits GoveeH600D::get_traits() {
@@ -39,12 +41,15 @@ void GoveeH600D::write_state(light::LightState *state) {
   const float on = v.get_state() * v.get_brightness();
   Levels l;
   if (on > 0.0f) {
-    const int bri = std::clamp<int>(lroundf(on * 100.0f), 1, 100);
+    const auto curve = [&](float x) { return this->cie_curve_ ? cie1931(x) : power(x, this->gamma_); };
     if (v.get_color_mode() == light::ColorMode::COLOR_TEMPERATURE) {
-      l = levels_white(lroundf(1000000.0f / v.get_color_temperature()), bri);
+      const float minimum = this->extend_low_range_ ? MIN_DRIVER : MIN_WHITE;
+      l = levels_white(1000000.0f / v.get_color_temperature(), dim(curve, on, minimum));
     } else {
-      const float c = v.get_color_brightness() * 255.0f;
-      l = levels_rgb(lroundf(v.get_red() * c), lroundf(v.get_green() * c), lroundf(v.get_blue() * c), bri);
+      const float minimum = this->extend_low_range_ ? MIN_DRIVER : MIN_COLOUR;
+      const float c = v.get_color_brightness();
+      l = levels_rgb(v.get_red() * c, v.get_green() * c, v.get_blue() * c, dim(curve, on, minimum),
+                     this->cie_curve_ || !is_linear(this->gamma_));
     }
   }
   if (this->sent_ && l == this->last_)

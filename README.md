@@ -30,7 +30,7 @@ Long-term proof that the drops are gone is still open.
 | | Govee 1.00.14 | This firmware |
 |---|---|---|
 | Control | Govee app, Matter | Home Assistant, local, encrypted |
-| Colours and white tones | RGB, 2700–6500 K | the same maths and current limits |
+| Colours and white tones | RGB, 2700–6500 K | the same dimming and current limits; other curves optional |
 | Wi-Fi lost | stays offline | restarts after 15 minutes |
 | No Wi-Fi at all | – | opens its own rescue network |
 | Crash loop | – | returns to the firmware in the other slot |
@@ -91,7 +91,8 @@ without it.
 
 ## How it was tested
 
-- The channel maths returns the same numbers as Govee's original code for all 599 settings in `tests/levels.csv`.
+- The channel maths matches Govee's original code to within 6 of 1023 steps for all 599 settings in
+  `tests/levels.csv`. Govee rounds brightness to whole percent, this firmware does not.
 - In an emulator, the LED commands of both firmwares were compared on the wire.
 - In an emulator, Govee's own update code wrote the image, verified it and switched over.
 - The way back to Govee's firmware after a crash loop was tested from both slots.
